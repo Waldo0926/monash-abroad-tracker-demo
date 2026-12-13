@@ -177,24 +177,54 @@
   .digest-note { margin:.5rem 0 0; font-size:.76rem; color:var(--muted); }
   .digest-note:empty { display:none; }
   .digest-note button { color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
-  /* 右半边：逐日记录，日期靠左成一条时间轴 */
+  /* 右半边：逐日记录，日期靠左成一条时间轴。
+     以前整条压成一行再省略号，手机上只剩学校名，改了什么完全看不到。
+     现在学校一行、改动一行，长的条件文字先显示两行，点一下看全文 */
   #feed { list-style:none; margin:0; padding:0; font-size:.8rem; }
-  #feed.expanded { max-height:16rem; overflow-y:auto; padding-right:.3rem; }
+  #feed.expanded { max-height:28rem; overflow-y:auto; padding-right:.3rem; }
+  @media (max-width:600px) { #feed.expanded { max-height:none; overflow:visible; padding-right:0; } }
   #feed li { display:grid; grid-template-columns:3.2rem minmax(0,1fr); gap:.5rem; align-items:baseline;
-               padding:.38rem 0; border-bottom:1px dashed var(--line); }
+               padding:.45rem 0; border-bottom:1px dashed var(--line); }
   #feed li:last-child { border-bottom:0; }
   #feed time { color:var(--muted); font-variant-numeric:tabular-nums; font-size:.74rem; }
-  #feed .what { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #feed .uni { font-weight:600; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; }
+  #feed .what { min-width:0; }
+  #feed .uni { font-weight:600; color:var(--accent); background:none; border:0; padding:0; cursor:pointer;
+               text-align:left; font:inherit; line-height:1.35; }
   #feed .uni:hover { text-decoration:underline; }
-  #feed .field { color:var(--muted); margin:0 .3rem; }
+  #feed .delta { margin-top:.15rem; line-height:1.45; color:var(--fg); overflow-wrap:anywhere; }
+  #feed .delta.was { margin-top:.1rem; font-size:.92em; }
+  #feed .delta.clamp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
+  #feed .field { color:var(--muted); margin-right:.3rem; }
   #feed .old { color:var(--muted); text-decoration:line-through; }
+  #feed .arrow { color:var(--muted); margin:0 .25rem; }
   #feed .to.good { color:var(--green); font-weight:600; }
   #feed .to.bad { color:var(--red); font-weight:600; }
   #feed .to.neutral { font-weight:600; }
   #feed .tag { display:inline-block; font-size:.68rem; font-weight:600; padding:0 .35rem; border-radius:5px;
                  color:var(--accent); background:var(--accent-soft); margin-left:.3rem; }
-  #feed li.recent-empty { display:block; border:0; padding:0; color:var(--muted); }
+  #feed li.recent-empty, #feed li.feed-empty { display:block; border:0; padding:0; color:var(--muted); }
+  #tileList { list-style:none; margin:.6rem 0 0; padding:.2rem .7rem; font-size:.8rem;
+              border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+  #tileList:empty { display:none; }
+  #tileList li { padding:.45rem 0; border-bottom:1px dashed var(--line); }
+  #tileList li:last-child { border-bottom:0; }
+  #tileList .uni { font-weight:600; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-align:left; font:inherit; }
+  #tileList .uni:hover { text-decoration:underline; }
+  #tileList .delta { margin-top:.15rem; line-height:1.45; color:var(--fg); overflow-wrap:anywhere; }
+  #tileList .delta .field { color:var(--muted); margin-right:.3rem; }
+  #tileList .delta .old { color:var(--muted); text-decoration:line-through; }
+  #tileList .delta .arrow { color:var(--muted); margin:0 .25rem; }
+  #tileList .delta .to.good { color:var(--green); font-weight:600; }
+  #tileList .delta .to.bad { color:var(--red); font-weight:600; }
+  #tileList .delta .to.neutral { font-weight:600; }
+  #tileList .jump { color:var(--accent); background:none; border:0; padding:.2rem 0; cursor:pointer; font:inherit; font-size:.78rem; }
+  .pcard .chg-line .delta { margin-top:.3rem; font-size:.8rem; overflow-wrap:anywhere; }
+  .pcard .chg-line .delta .field { color:var(--muted); margin-right:.3rem; }
+  .pcard .chg-line .delta .old { color:var(--muted); text-decoration:line-through; }
+  .pcard .chg-line .delta .arrow { color:var(--muted); margin:0 .25rem; }
+  .pcard .chg-line .delta .to.good { color:var(--green); font-weight:600; }
+  .pcard .chg-line .delta .to.bad { color:var(--red); font-weight:600; }
+  .pcard .chg-line .delta .to.neutral { font-weight:600; }
 
   /* ── 主体：左筛选、右表格 ───────────────────────────────────────────── */
   .layout { display:grid; grid-template-columns:236px minmax(0,1fr); gap:1rem; align-items:start; }
@@ -456,6 +486,7 @@
       <h3 id="tilesTitle">Against the previous round</h3>
       <div id="tiles" class="tiles"></div>
       <p class="digest-note"><span id="tileHint"></span> <button id="clearTile" type="button">Clear</button></p>
+      <ul id="tileList"></ul>
     </section>
     <section>
       <h3 id="feedTitle">Day by day</h3>
@@ -585,7 +616,8 @@ const I18N={
     cardMin:"Minimum", cardCutoff:"Cut-off", cardPlaces:"Places",
     feedMore:n=>`Show all (${n})`, feedLess:"Show fewer", feedEmpty:"No changes for the current filters.",
     evAdded:"newly listed", fOpen:"Status", fAvail:"Availability", fPlaces:"Places", fCutoff:"Cut-off",
-    feedSearch:"Search the table for this university"
+    fLang:"Teaching language", fLevel:"Study level", wasLabel:"Was", tapFull:"Tap to show full text",
+    tileJump:"Jump to table ↓", feedSearch:"Search the table for this university"
   },
   zh:{
     title:"Monash Exchange Tracker",
@@ -619,7 +651,8 @@ const I18N={
     cardMin:"最低要求", cardCutoff:"上轮分数线", cardPlaces:"名额",
     feedMore:n=>`展开全部（${n}）`, feedLess:"收起", feedEmpty:"当前筛选下没有变化。",
     evAdded:"新上线", fOpen:"状态", fAvail:"竞争", fPlaces:"名额", fCutoff:"分数线",
-    feedSearch:"在表格中搜索这所学校"
+    fLang:"授课语言", fLevel:"学历层次", wasLabel:"原为", tapFull:"点击看全文",
+    tileJump:"跳到表格 ↓", feedSearch:"在表格中搜索这所学校"
   }
 };
 
@@ -800,8 +833,23 @@ function renderQs(p){
   return `<span class="qs" data-tip="${esc(t(fallback?"qsOverall2026":"qsOverall2027"))}">${esc(fmtRank(q.rank))}${tag}</span>`;
 }
 
-function fieldLabel(f){return {open_closed:t("fOpen"),exchange_availability:t("fAvail"),anticipated_places:t("fPlaces"),previous_round_cutoff:t("fCutoff")}[f]||f;}
+function fieldLabel(f){return {open_closed:t("fOpen"),exchange_availability:t("fAvail"),anticipated_places:t("fPlaces"),previous_round_cutoff:t("fCutoff"),language_of_instruction:t("fLang"),academic_level:t("fLevel")}[f]||f;}
 function fieldValue(f,v){if(f==="open_closed") return statusText(v); if(f==="exchange_availability") return availabilityText(v); return v??"—";}
+
+function deltaHtml(label,from,to,tone){
+  const f=label?`<span class="field">${esc(label)}</span>`:"";
+  const oldStr=String(from||"—"), newStr=String(to||"—");
+  if((oldStr.length+newStr.length)<=90){
+    return `<div class="delta">${f}<span class="old">${esc(oldStr)}</span><span class="arrow">→</span><span class="to ${esc(tone||"neutral")}">${esc(newStr)}</span></div>`;
+  }
+  return `<div class="delta">${f}<span class="to ${esc(tone||"neutral")}">${esc(newStr)}</span></div>`
+       + `<div class="delta was clamp" title="${esc(t("tapFull"))}"><span class="field">${esc(t("wasLabel"))}</span><span class="old">${esc(oldStr)}</span></div>`;
+}
+
+function chipDelta(chip){
+  if(chip.key==="chgNew") return `<span class="tag">${esc(t("evAdded"))}</span>`;
+  return deltaHtml(`${t(chip.key)}${chip.arrow}`,displayChangeEndpoint(chip,chip.from),displayChangeEndpoint(chip,chip.to),chip.tone);
+}
 
 function renderPanel(){
   const pool=programs.filter(p=>matchesProgram(p,null,true));
@@ -837,18 +885,28 @@ function renderPanel(){
     b.addEventListener("click",()=>{activeTile=activeTile===tile.id?null:tile.id;render();});
     host.appendChild(b);
   });
+  const tileHits=activeTile?pool.filter(p=>categories(p).has(activeTile)):[];
+  const tileList=document.getElementById("tileList");
+  tileList.innerHTML=tileHits.length?tileHits.map(p=>{
+    const chip=changeChips(p).find(c=>(c.key==="chgNew"&&activeTile==="new")||(c.key==="chgCutoff"&&((activeTile==="cutDown"&&c.tone==="good")||(activeTile==="cutUp"&&c.tone==="bad")||(activeTile==="cutScale"&&c.tone==="neutral")))||(c.key==="chgPlaces"&&((activeTile==="placesUp"&&c.tone==="good")||(activeTile==="placesDown"&&c.tone==="bad")))||(c.key==="chgAvail"&&((activeTile==="compDown"&&c.tone==="good")||(activeTile==="compUp"&&c.tone==="bad")))||(c.key==="chgOpened"&&activeTile==="opened")||(c.key==="chgClosed"&&activeTile==="closed"));
+    return `<li><button type="button" class="uni" data-uni="${esc(p.university)}" title="${esc(t("feedSearch"))}">${esc(p.university)}</button>${chip?chipDelta(chip):""}</li>`;
+  }).join("")+`<li><button type="button" class="jump" data-jump>${esc(t("tileJump"))}</button></li>`:"";
   const names=new Set(pool.map(p=>p.university));
   const events=changeFeed.filter(e=>names.has(e.university)).sort((a,b)=>b.date.localeCompare(a.date));
   const shown=feedExpanded?events:events.slice(0,6);
   const ul=document.getElementById("feed");
+  ul.classList.toggle("expanded",feedExpanded);
   ul.innerHTML=shown.length?shown.map(e=>{
-    const what=e.type==="added"?esc(t("evAdded")):`${esc(fieldLabel(e.field))}: ${esc(fieldValue(e.field,e.old))} → ${esc(fieldValue(e.field,e.new))}`;
-    return `<li><time>${esc(e.date.slice(5))}</time><span class="what"><button type="button" class="uni" data-uni="${esc(e.university)}" title="${esc(t("feedSearch"))}">${esc(e.university)}</button> <span class="to ${esc(e.tone||"neutral")}">${what}</span></span></li>`;
+    const body=e.type==="added"
+      ?`<button type="button" class="uni" data-uni="${esc(e.university)}" title="${esc(t("feedSearch"))}">${esc(e.university)}</button><span class="tag">${esc(t("evAdded"))}</span>`
+      :`<button type="button" class="uni" data-uni="${esc(e.university)}" title="${esc(t("feedSearch"))}">${esc(e.university)}</button>${deltaHtml(fieldLabel(e.field),fieldValue(e.field,e.old),fieldValue(e.field,e.new),e.tone||"neutral")}`;
+    return `<li><time>${esc(e.date.slice(5))}</time><div class="what">${body}</div></li>`;
   }).join(""):`<li class="feed-empty">${esc(t("feedEmpty"))}</li>`;
-  ul.querySelectorAll(".uni").forEach(btn=>btn.addEventListener("click",()=>{
+  document.getElementById("changePanel").querySelectorAll(".uni").forEach(btn=>btn.addEventListener("click",()=>{
     document.getElementById("q").value=btn.dataset.uni;
     activeTile=null;
     render();
+    document.querySelector(".table-card").scrollIntoView({behavior:"smooth",block:"start"});
   }));
   const more=document.getElementById("feedMore");
   more.style.display=events.length>6?"inline":"none";
@@ -921,7 +979,8 @@ document.getElementById("active").addEventListener("click",e=>{
 /** 手机上的卡片，和表格同一批行、同一套单元格函数。 */
 function cardHtml(p){
   const mismatch=(p.search_detail_mismatch||[]).length>0;
-  const chg=renderChanges(p);
+  const chips=changeChips(p);
+  const chg=chips.length?chips.map(c=>chipDelta(c)).join(""):"";
   return `<article class="pcard">
     <div class="pcard-head">
       <div><div class="name">${esc(p.university||"—")}${mismatch?` <span class="warn">⚠</span>`:""}</div>
@@ -935,7 +994,7 @@ function cardHtml(p){
       <div><b>${esc(t("cardCutoff"))}</b><span class="num">${esc(p.previous_round_cutoff||"—")}</span></div>
       <div><b>${esc(t("cardPlaces"))}</b><span class="num">${esc(p.anticipated_places||"—")}</span></div>
     </div>
-    <div class="chg-line">${/class="dim"/.test(chg)?"":chg}</div>
+    <div class="chg-line">${chg}</div>
   </article>`;
 }
 
@@ -1008,6 +1067,29 @@ document.getElementById("clearFilters").addEventListener("click",()=>{
 });
 document.getElementById("clearTile").addEventListener("click",()=>{activeTile=null;render();});
 document.getElementById("feedMore").addEventListener("click",()=>{feedExpanded=!feedExpanded;renderPanel();});
+document.getElementById("changePanel").addEventListener("click",e=>{
+  if(e.target.closest("[data-jump]")){document.querySelector(".table-card").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const clamped=e.target.closest(".delta.clamp");
+  if(clamped){clamped.classList.remove("clamp");clamped.removeAttribute("title");}
+});
+document.getElementById("cards").addEventListener("click",e=>{
+  const clamped=e.target.closest(".delta.clamp");
+  if(clamped){clamped.classList.remove("clamp");clamped.removeAttribute("title");}
+});
+try{
+  const savedHash=sessionStorage.getItem("afterLogin");
+  sessionStorage.removeItem("afterLogin");
+  if(savedHash&&!location.hash) history.replaceState(null,"",savedHash);
+}catch(e){}
+function openChangesFromHash(){
+  if(location.hash!=="#changes") return;
+  const panel=document.getElementById("changePanel");
+  panel.open=true;
+  feedExpanded=true;
+  renderPanel();
+  panel.scrollIntoView({block:"start"});
+}
+window.addEventListener("hashchange",openChangesFromHash);
 (function initPanel(){
   const panel=document.getElementById("changePanel");
   let saved=null;
@@ -1091,6 +1173,7 @@ Promise.all([fetchJson("./data/current.json"),fetchJson("./data/comparison.json"
     let initial="en";
     try{const saved=localStorage.getItem("demo.lang");if(saved==="zh"||saved==="en")initial=saved;}catch(e){}
     applyLanguage(initial);
+    openChangesFromHash();
   })
   .catch(err=>{
     document.getElementById("metaLine").textContent="Could not load demo data: "+err;
