@@ -68,7 +68,7 @@ Each partner is matched to the QS World University Rankings through a hand-check
 
 ### 8. Private reporting and viewer
 
-Production comparison reports and the live viewer are private outputs. The viewer adds a change-summary panel against the previous round and sits behind a dedicated sign-in page:
+Production comparison reports and the live viewer are private outputs. Replacing the web server's Basic Auth browser prompt changed **how** users sign in without changing **who** has access (previewed in [`signin.html`](./signin.html)):
 
 ```text
 browser --> web server --(every request)--> sign-in service: is this session cookie valid?
@@ -78,7 +78,10 @@ browser --> web server --(every request)--> sign-in service: is this session coo
                  +--> no valid session --> sign-in page
 ```
 
-Sessions are stateless HMAC-signed cookies bound to a fingerprint of the user's account entry, so a password change or account removal ends them immediately. See the "Sign-in design" section of the README. None of this is committed to this public repository.
+- **Reused credential check:** the existing account file stays the single source of truth; the sign-in service verifies credentials against a loopback-only Basic Auth endpoint on the web server instead of reimplementing apr1/bcrypt hashing.
+- **Stateless revocable cookies:** each cookie stores username, expiry, and an HMAC binding both to a fingerprint of that user's line in the account file, so changing a password or removing a user invalidates existing sessions immediately without a session store.
+- **Defaults and limits:** "Keep me signed in" lasts 30 days; session cookies expire on browser close (capped at 12 hours), with per-IP rate limiting at 6 attempts per minute.
+- **Zero new ops burden and small UX safeguards:** user management commands stay unchanged, templates reload per request, expired sessions redirect cleanly back to sign-in instead of leaking JSON parse errors, and selected language plus light/dark mode carry across `signin.html` and the table viewer. None of this is committed to this public repository.
 
 ## Public-demo architecture
 
