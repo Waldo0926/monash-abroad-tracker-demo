@@ -3,6 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-waldo0926.github.io-2563eb?style=for-the-badge)](https://waldo0926.github.io/monash-abroad-tracker-demo/)
 [![Type](https://img.shields.io/badge/Type-Portfolio_Demo-7c3aed?style=for-the-badge)](#)
 [![Data](https://img.shields.io/badge/Data-Synthetic_Only-475569?style=for-the-badge)](#privacy-boundary)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -29,11 +30,11 @@ The private production system collects program-search data, normalises fields, d
 - **Runtime comparison against a synthetic previous-round baseline**, generating change chips for availability, places, cut-offs, opening/closing and new programs
 - Search/detail consistency warnings
 - **Sortable QS rank column** with fictional ranks: overall ranks, ranges, a fallback to the previous year's table, specialist schools shown by their best subject placing (all subjects on hover or tap), and "Not listed" kept distinct from a poor rank
-- **Collapsible change-summary panel**: ten tiles count cut-off, place, competition and status changes plus new programs against the previous round, follow the sidebar filters, and filter the table in one click
+- **Collapsible change-summary panel**: ten tiles count cut-off, place, competition and status changes plus new programs against the previous round, follow the sidebar filters, filter the table in one click, and list the matching institutions with before and after values directly underneath
 - **Clickable summary counters** that toggle the matching facet, and a row of removable filter chips above the table
-- **Phone layout**: the sidebar becomes a drawer and the table becomes one card per program
+- **Phone layout**: the sidebar becomes a drawer and the table becomes one card per program, showing before and after change values inline
 - Light / dark toggle shared with the sign-in preview, and a comfortable / compact row-density switch
-- **Day-by-day change feed** next to the tiles; clicking a university searches the table for it
+- **Day-by-day change feed** next to the tiles with two-line change details (expandable on long requirement text) and `#changes` deep-link support across `signin.html` and `index.html`; clicking a university searches the table for it
 - **Sign-in page preview** that reproduces the production design (bilingual, mobile and dark mode) without checking any credentials
 - A reduced version of the production JSON schema for demonstrated fields
 - Responsive layout for desktop and smaller screens
@@ -121,6 +122,8 @@ This split allows the engineering and interaction design to be demonstrated publ
 ├── index.html              # Search, facets, comparison chips, bilingual UI
 ├── signin.html             # Preview of the production sign-in page (no authentication)
 ├── ARCHITECTURE.md         # Sanitised production-system architecture
+├── CHANGELOG.md            # Demo release history
+├── LICENSE                 # MIT License
 ├── README.md
 ├── README.zh-CN.md
 └── data/
@@ -150,3 +153,7 @@ The real tracker and its historical data remain in a separate private repository
 ## Disclaimer
 
 This is an independent portfolio project and is **not an official Monash University service**. All records in this demo are synthetic and must not be used for exchange planning, eligibility decisions, or application advice.
+
+## License
+
+Released under the [MIT License](LICENSE).
